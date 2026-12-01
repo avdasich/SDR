@@ -12,7 +12,21 @@ cmake --build build -j2
 SoapySDRUtil --find
 ```
 
-В результате получается `build/sdr`.
+Получаются четыре программы:
+
+- `build/sdr` — прямоугольный импульс;
+- `build/experiments/two_tone/sdr_two_tone` — два тона;
+- `build/experiments/bpsk/sdr_bpsk` — BPSK;
+- `build/experiments/bpsk/bpsk_generate` — генератор PCM без платы.
+
+Если SoapySDR не установлен, можно собрать только генератор:
+
+```bash
+cmake -S . -B build-offline -DBUILD_RADIO=OFF
+cmake --build build-offline -j2
+```
+
+Команды для BPSK приведены в [описании опыта](experiments/bpsk/README.md).
 
 Для графиков:
 

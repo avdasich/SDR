@@ -1,32 +1,27 @@
 build/
+build-*/
+cmake-build-*/
 .venv/
 .idea/
+.vscode/
 __pycache__/
+*.pyc
 *.o
 *.pcm
 *.cf32
-
-# Сборки и записи
-build-*/
-cmake-build-*/
 *.iq
 *.raw
 *.bin
 .DS_Store
-.vscode/
-
-# Локальные зависимости
+._*
+__MACOSX/
 /SoapySDR/
 /SoapyPlutoSDR/
 /libiio/
 /libad9361-iio/
 /deps/
-
-# Локальные файлы
 /backups/
 /figures/
 /rx_plot.png
 /README.txt
 /analysis/
-*.json
-*.csv

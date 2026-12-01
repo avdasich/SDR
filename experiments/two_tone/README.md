@@ -4,4 +4,12 @@
 
 По этому сигналу разобрана запись в [отчёте за 6-ю неделю](../../Week_6/README.md).
 
-В этой версии приём заменяет `rxdata.pcm`. Запускать её нужно в отдельной папке без старой записи.
+Сборка из корня репозитория общая. Запускать приём, затем передачу на второй плате:
+
+```bash
+./build/experiments/two_tone/sdr_two_tone rx USB_URI_RX rxdata.pcm
+./build/experiments/two_tone/sdr_two_tone tx USB_URI_TX
+```
+
+Приём создаёт новый файл. Если `rxdata.pcm` уже существует, укажи другое имя.
+Генератор находится в `waveform.c`, работа с Pluto — в `../../common/radio.c`.
