@@ -66,3 +66,73 @@ cmake --build build/bpsk-offline -j2
 
 Графики в отчётах получены без плат: исходный сигнал и модель канала.
 На физических Pluto этот вариант ещё нужно проверить.
+
+## Окно приёмника Dear ImGui
+
+Дополнительные зависимости для графического режима на Ubuntu:
+
+```bash
+sudo apt install python3-venv libgl1 libglfw3
+python3 -m venv .venv
+.venv/bin/python -m pip install -r experiments/bpsk/requirements-gui.txt
+```
+
+Обработка готовой записи:
+
+```bash
+.venv/bin/python experiments/bpsk/receiver_gui.py rx_bpsk_live.pcm
+```
+
+В поле сверху можно ввести путь к другому PCM и нажать **Open PCM**.
+**Position (s)** перемещает к нужному месту записи, **Prev** и **Next**
+листают окна, **Play** проигрывает их в учебном темпе по пять окон в секунду.
+
+Просмотр во время записи:
+
+```bash
+.venv/bin/python experiments/bpsk/receiver_gui.py rx_bpsk_live.pcm --live
+```
+
+В другом терминале, из той же папки, запусти приём. Подставь URI из
+`iio_info -s` и путь к своему бинарнику:
+
+```bash
+./build-radio/experiments/bpsk/sdr_bpsk rx usb:1.5.5 rx_bpsk_live.pcm
+```
+
+Используй новое имя файла и передай его обеим программам. Программа RX
+пишет образцы с Pluto, а окно читает последние 50 000 полных отсчётов
+из растущего файла примерно пять раз в секунду. В начале окно ждёт файл.
+Индикатор **Live** показывает, когда в PCM появились новые полные отсчёты.
+Через секунду без роста он выводит **no new samples**. Последний график
+остаётся на экране. После остановки RX можно снять **Follow live** и
+пролистать запись. **Fit plots** подгоняет оси один раз, а **Auto fit**
+включает подгонку при каждом обновлении. По умолчанию **Auto fit** выключен.
+
+Для первого запуска без своих записей можно собрать генератор из корня
+этой копии и открыть синтетический PCM:
+
+```bash
+cmake -S . -B build-offline -DBUILD_RADIO=OFF &&
+cmake --build build-offline -j2 &&
+demo=$(mktemp -d build-offline/demo.XXXXXX) &&
+./build-offline/experiments/bpsk/bpsk_generate "$demo/tx.pcm" 100 &&
+.venv/bin/python experiments/bpsk/simulate.py "$demo/tx.pcm" "$demo/rx.pcm" &&
+.venv/bin/python experiments/bpsk/receiver_gui.py "$demo/rx.pcm"
+```
+
+**Raw I/Q** показывает исходную запись. **Matched filter and symbol
+samples** показывает выход фильтра и моменты выборки Gardner.
+На **Constellation** сравниваются фиксированная фаза и Gardner.
+**Compare CFO** выводит на общих осях I/Q одни и те же отсчёты до и после
+частотной компенсации. Из обеих серий вычтена постоянная составляющая.
+**Timing correction** показывает накопленное смещение выборки относительно
+номинального шага, а строка Gardner показывает оценку числа отсчётов на символ.
+
+Перед детектором Gardner выполняется оценка частотного сдвига через квадрат
+BPSK и FFT, затем согласованный фильтр. В начале каждого окна фаза
+оценивается по средней энергии первых символов. Внутри окна Gardner
+обновляет момент выборки и её шаг. Чтобы проверить влияние дрейфа, сравни
+созвездия и посмотри, как меняется поправка по ходу окна.
+Ключи `--sps`, `--fs` и `--cfo` задают параметры обработки, а
+`--count` меняет длину окна.

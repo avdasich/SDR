@@ -57,6 +57,7 @@ def analyze(raw, sps=10, fs=1e6, start=0, cfo=None):
     rotation = np.exp(-1j * carrier_phase)
     return {
         "raw": raw, "corrected": corrected * rotation,
+        "centered": centered, "frequency_corrected": corrected,
         "filtered": filtered * rotation,
         "phases": [z * rotation for z in phases],
         "power": power, "best_phase": best, "cfo_hz": offset,
